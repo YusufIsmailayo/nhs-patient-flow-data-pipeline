@@ -1,6 +1,8 @@
 from pathlib import Path
 import pandas as pd
 
+from _specialty_rows import specialty_rows
+
 SILVER = Path("data/silver")
 GOLD = Path("data/gold")
 
@@ -8,7 +10,7 @@ GOLD = Path("data/gold")
 def main():
     GOLD.mkdir(parents=True, exist_ok=True)
 
-    df = pd.read_parquet(SILVER / "rtt_provider_all_attendances.parquet")
+    df = specialty_rows(pd.read_parquet(SILVER / "rtt_provider_all_attendances.parquet"))
 
     # Detect total column
     possible_total_cols = [c for c in df.columns if c in ["total", "all_ages_total", "all_total"]]

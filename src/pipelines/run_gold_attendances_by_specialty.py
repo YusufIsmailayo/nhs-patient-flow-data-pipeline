@@ -1,13 +1,15 @@
 from pathlib import Path
 import pandas as pd
 
+from _specialty_rows import specialty_rows
+
 SILVER = Path("data/silver")
 GOLD = Path("data/gold")
 
 def main():
     GOLD.mkdir(parents=True, exist_ok=True)
 
-    df = pd.read_parquet(SILVER / "rtt_provider_all_attendances.parquet")
+    df = specialty_rows(pd.read_parquet(SILVER / "rtt_provider_all_attendances.parquet"))
 
     # IMPORTANT: pick the correct "total" column
     # We'll detect it safely in case the header names vary.

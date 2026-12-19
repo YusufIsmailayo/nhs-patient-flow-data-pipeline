@@ -1,6 +1,8 @@
 from pathlib import Path
 import pandas as pd
 
+from _specialty_rows import specialty_rows
+
 SILVER = Path("data/silver")
 GOLD = Path("data/gold")
 
@@ -8,7 +10,7 @@ GOLD = Path("data/gold")
 def main():
     GOLD.mkdir(parents=True, exist_ok=True)
 
-    df = pd.read_parquet(SILVER / "rtt_provider_all_attendances.parquet")
+    df = specialty_rows(pd.read_parquet(SILVER / "rtt_provider_all_attendances.parquet"))
 
     print("Available columns:", df.columns.tolist())
 
@@ -19,6 +21,7 @@ def main():
         "main_specialty_code_description",
         "source_file",
         "load_timestamp",
+        "total",
     ]
 
     age_band_cols = [c for c in df.columns if c not in non_age_cols]
@@ -32,6 +35,13 @@ def main():
     age_totals = df[age_band_cols].sum().reset_index()
     age_totals.columns = ["age_band", "total_attendances"]
     age_totals = age_totals.sort_values("total_attendances", ascending=False)
+
+    # The age bands must add up to the all-ages total, or a column is missing or doubled
+    if age_totals["total_attendances"].sum() != df["total"].sum():
+        raise ValueError(
+            f"Age bands sum to {age_totals['total_attendances'].sum():,.0f}, "
+            f"but the all-ages total is {df['total'].sum():,.0f}"
+        )
 
     out_path = GOLD / "attendances_by_age_band.parquet"
     age_totals.to_parquet(out_path, index=False)
