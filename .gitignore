@@ -35,7 +35,6 @@ token*.json
 HANDOFF*.md
 *handoff*
 social/
-Claude outputs/
 writing/
 drafts/
 article/
